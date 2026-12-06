@@ -1,6 +1,12 @@
 # RedSpace
 
-RedSpace is a local-first desktop workspace for studying, writing notes, and managing tasks on Windows and Linux. Organize nested pages, capture what you learn in a block editor, and set task alarms. The desktop app keeps your workspace on your device and works offline without an account.
+**Author** [Mehedi Hasan Ridoy (@nodeNINJAr)](https://github.com/nodeNINJAr)
+
+## Product overview
+
+RedSpace brings study notes, coursework, reference files, and tasks into one desktop workspace for Windows and Linux. It pairs a nested page sidebar and a block editor with a study journal and a task database you can view as a table, board, calendar, or gallery.
+
+Use it to collect lecture notes and PDFs by subject, plan revision sessions, and set task alarms for deadlines. RedSpace stores your workspace locally in SQLite and saves imported files on your device. You can write, search, and back up your workspace offline without an account.
 
 [Use the workspace](#use-the-workspace) · [Set task alarms](#task-alarms) · [Manage backups](#backups-and-restore) · [Run from source](#run-from-source) · [Build installers](#build-installers)
 
