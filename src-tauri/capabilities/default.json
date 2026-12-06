@@ -1,0 +1,6 @@
+{
+  "identifier": "workspace",
+  "description": "Native commands and events for the RedSpace window",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

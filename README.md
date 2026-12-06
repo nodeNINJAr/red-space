@@ -1,0 +1,111 @@
+# RedSpace
+
+RedSpace is a local-first desktop workspace for studying, writing notes, and managing tasks on Windows and Linux. Organize nested pages, capture what you learn in a block editor, and set task alarms. The desktop app keeps your workspace on your device and works offline without an account.
+
+[Use the workspace](#use-the-workspace) · [Set task alarms](#task-alarms) · [Manage backups](#backups-and-restore) · [Run from source](#run-from-source) · [Build installers](#build-installers)
+
+## Use the workspace
+
+A new workspace opens in dark mode on a sample **Operating Systems** note. Switch themes under **Settings → Appearance**.
+
+| What you want to do | Where to start |
+| --- | --- |
+| Organize notes and course material | Create a page or folder. Drag a page onto another sidebar page to nest it. Star a page to find it under **Favorites**. |
+| Write or format a page | Type `/` in the editor to insert a heading, checklist, code block, table, image, or other block. Hover beside a block to move it or open its actions. |
+| Keep a study journal | Open **Study Journal → Today’s journal** to create or reopen the entry for today. |
+| Save references | Open **Resources** to import a file or save a link. |
+| Track work | Open **All Tasks** and switch between Table, Board, Calendar, and Gallery. **Today** and **Upcoming** show date-based views of the same tasks. |
+| Find or connect notes | Use **Ctrl+P** to search pages and content, **Ctrl+Shift+K** to link to a page, or the page panels menu to see backlinks. |
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+N` | New page |
+| `Ctrl+Shift+N` | New folder |
+| `Ctrl+P` | Search the workspace |
+| `Ctrl+Shift+P` | Open workspace commands |
+| `Ctrl+S` | Save immediately |
+| `Ctrl+B` / `Ctrl+I` | Bold / italic |
+| `Ctrl+K` | Insert a web link |
+| `Ctrl+Shift+K` | Link to a RedSpace page |
+| `/` | Insert a block |
+
+## Task alarms
+
+1. Open **All Tasks**, **Today**, or **Upcoming**.
+2. Select the **bell** beside a task and choose a local date and time.
+3. Select **Set alarm**. Open the bell again to reschedule or remove it.
+
+Due alarms appear in **Inbox**. From there you can open the task, snooze the alarm for 10 minutes, or dismiss it. Completing or deleting the task clears its alarm.
+
+RedSpace checks alarms while the desktop app is running, including when minimized. The operating system controls notification display and sound. Alarms that fall due after you quit appear when RedSpace next opens.
+
+## Backups and restore
+
+Open **Settings → Local data** to choose how your workspace is backed up.
+
+| Setting or action | What it does |
+| --- | --- |
+| **Automatic backups** | Choose **Daily** (the default), **Every 3 days**, or **Every 7 days**. RedSpace counts from the last successful automatic backup and catches up after reopening if a backup is overdue. |
+| **Back up** | Save a portable `.edubak` file containing the SQLite workspace and imported attachments. |
+| **Choose backup** | Restore a `.edubak` file. RedSpace checks the file and creates a recovery snapshot before replacing the current workspace. |
+
+RedSpace keeps the latest seven automatic snapshots. To move the complete workspace to another installation, create a `.edubak` file and restore it there.
+
+For individual documents, use **Settings → Local data → Import file** to import Markdown or plain text. Use **Export Markdown** in a page’s options to save a text copy.
+
+## Workspace storage
+
+The desktop app stores its files in the Tauri per-user data directory for `app.eduspace.desktop`. The application identifier and backup format carry over from EduSpace.
+
+| Path | Contents |
+| --- | --- |
+| `database/eduspace.db` | Pages, blocks, database rows, preferences, alarms, revisions, and the full-text search index |
+| `attachments/` | Imported images, PDFs, and other files |
+| `backups/` | Automatic snapshots and recovery snapshots created before a restore |
+
+Editing, search, task alarms, and desktop backups work offline. Opening external websites or playing an embedded online video requires a connection.
+
+## Run from source
+
+Use **Node.js 24** and a current stable Rust toolchain. Install Microsoft C++ Build Tools and WebView2 for Windows development, or the GTK and WebKitGTK development packages for your Linux distribution. [Tauri v2 prerequisites](https://v2.tauri.app/start/prerequisites/)
+
+Run these commands from the repository root.
+
+```sh
+npm ci
+cargo install tauri-cli --version "^2" --locked
+npm run desktop -- dev
+```
+
+For frontend-only development, run `npm run dev`. That preview uses browser storage and in-app alarms. The desktop app uses SQLite, local attachments, native notifications, and scheduled backups.
+
+### Run the checks
+
+```sh
+npm test
+npm run build
+cargo test --manifest-path src-tauri/Cargo.toml
+```
+
+## Build installers
+
+Build on the operating system you are targeting.
+
+| Platform | Command | Installer output |
+| --- | --- | --- |
+| Windows | `npm run desktop -- build --bundles nsis` | NSIS setup executable with the offline WebView2 installer |
+| Linux | `npm run desktop -- build --bundles deb,appimage` | Debian package and AppImage |
+
+Installers are written to `src-tauri/target/release/bundle/`. The **Build desktop installers** workflow can also build and collect both platforms’ artifacts from GitHub Actions. [Desktop build workflow](.github/workflows/desktop.yml)
+
+## Project structure
+
+| Path | Role |
+| --- | --- |
+| `src/` | React and TypeScript interface, workspace navigation, and TipTap editor |
+| `src-tauri/` | Tauri desktop runtime, Rust commands, SQLite migrations, and local file handling |
+| `tests/` | Frontend and workspace behavior tests |
+
+For design decisions and the storage model, see [DESIGN.md](DESIGN.md).
