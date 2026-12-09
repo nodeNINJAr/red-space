@@ -8,7 +8,19 @@ RedSpace brings study notes, coursework, reference files, and tasks into one des
 
 Use it to collect lecture notes and PDFs by subject, plan revision sessions, and set task alarms for deadlines. RedSpace stores your workspace locally in SQLite and saves imported files on your device. You can write, search, and back up your workspace offline without an account.
 
-[Use the workspace](#use-the-workspace) · [Set task alarms](#task-alarms) · [Manage backups](#backups-and-restore) · [Run from source](#run-from-source) · [Build installers](#build-installers)
+[Install RedSpace](#install-redspace) · [Use the workspace](#use-the-workspace) · [Set task alarms](#task-alarms) · [Manage backups](#backups-and-restore) · [Run from source](#run-from-source) · [Build installers](#build-installers)
+
+## Install RedSpace
+
+Use an installer for your platform. If you have access to GitHub Actions for this repository, run **Actions → Build desktop installers → Run workflow**. After it finishes, download and extract the artifact for your platform. [Desktop build workflow](.github/workflows/desktop.yml)
+
+| Platform | Install |
+| --- | --- |
+| Windows | Open the `*-setup.exe` from the **RedSpace-windows** artifact and follow the installer. |
+| Debian 12 or Ubuntu 24.04 and newer | From the folder containing `RedSpace.deb`, run `sudo apt install ./RedSpace.deb`. Then open **RedSpace** from your app menu. |
+| Other compatible Linux desktops | Make the AppImage executable with `chmod +x RedSpace.AppImage`, then run `./RedSpace.AppImage`. |
+
+Installing RedSpace from a package does not require Docker, Node.js, or Rust.
 
 ## Use the workspace
 
@@ -97,6 +109,22 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 ## Build installers
 
+### Linux with Docker
+
+With Docker and Buildx available, run this command from the repository root. It builds and tests RedSpace in a Debian 12 container, then exports `RedSpace.deb` and `RedSpace.AppImage` to `installers/`. [Docker local exporter documentation](https://docs.docker.com/build/exporters/local-tar/)
+
+```sh
+docker buildx build --output type=local,dest=./installers .
+```
+
+On Debian or Ubuntu, install the resulting package.
+
+```sh
+sudo apt install ./installers/RedSpace.deb
+```
+
+### Native builds
+
 Build on the operating system you are targeting.
 
 | Platform | Command | Installer output |
@@ -104,7 +132,7 @@ Build on the operating system you are targeting.
 | Windows | `npm run desktop -- build --bundles nsis` | NSIS setup executable with the offline WebView2 installer |
 | Linux | `npm run desktop -- build --bundles deb,appimage` | Debian package and AppImage |
 
-Installers are written to `src-tauri/target/release/bundle/`. The **Build desktop installers** workflow can also build and collect both platforms’ artifacts from GitHub Actions. [Desktop build workflow](.github/workflows/desktop.yml)
+Native builds write installers to `src-tauri/target/release/bundle/`.
 
 ## Project structure
 

@@ -330,7 +330,9 @@ fn main() {
             export_markdown,
         ])
         .setup(|app| {
-            app.manage(Store::open(app.path().app_data_dir()?)?);
+            let store = Store::open(app.path().app_data_dir()?)
+                .map_err(|error| -> Box<dyn std::error::Error> { error })?;
+            app.manage(store);
             task_alarms::start(app.handle().clone());
             let file = SubmenuBuilder::new(app, "File")
                 .text("new-page", "New page")
