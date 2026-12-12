@@ -153,6 +153,10 @@ The amd64 Snap recipe uses the Debian installer at `installers/RedSpace.deb`. Bu
 snapcraft pack --output installers/
 ```
 
+Wait for Snapcraft to report `Packed redspace_0.1.0_amd64.snap`, then check that the file exists in `installers/`. If the build stops during LXD setup with `instance is marked as not setup`, run `snapcraft clean` to recreate this project's build environment, then retry the pack command. [Snapcraft clean reference](https://ubuntu.com/docs/snapcraft/latest/reference/commands/clean/)
+
+If a clean build still fails before reaching the RedSpace packaging step, run **Actions → Build RedSpace Snap → Run workflow** on GitHub. Download and extract **RedSpace-snap-amd64** into `installers/`. [Snap build workflow](.github/workflows/snap.yml)
+
 For version 0.1.0, test the resulting package on an Ubuntu desktop with snapd. `--dangerous` allows snapd to install this unsigned local build while retaining its strict sandbox.
 
 ```sh
@@ -167,7 +171,8 @@ Sign in to Snapcraft using your publisher account. Register `redspace` if it is 
 ```sh
 snapcraft login
 snapcraft register redspace
-snapcraft upload --release=edge ./installers/redspace_0.1.0_amd64.snap
+test -s ./installers/redspace_0.1.0_amd64.snap &&
+  snapcraft upload --release=edge ./installers/redspace_0.1.0_amd64.snap
 ```
 
 When the store has reviewed the revision and you’ve tested the edge install, promote that revision to stable with `snapcraft release redspace REVISION stable`. Once it’s public on stable, users can install it from Ubuntu App Center or run `sudo snap install redspace`.
