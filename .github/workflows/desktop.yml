@@ -2,6 +2,9 @@ name: Build desktop installers
 
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - "v*"
 
 permissions:
   contents: read
@@ -41,3 +44,64 @@ jobs:
           name: RedSpace-windows
           path: src-tauri/target/release/bundle/**/*-setup.exe
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: desktop-release-${{ github.ref }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check release version
+        run: |
+          version="$(python3 -c 'import json; print(json.load(open("src-tauri/tauri.conf.json"))["version"])')"
+          if [[ "$RELEASE_TAG" != "v$version" ]]; then
+            printf 'Tag %s must match the desktop version v%s.\n' "$RELEASE_TAG" "$version" >&2
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: RedSpace-linux
+          path: release/linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: RedSpace-windows
+          path: release/windows
+      - name: Assemble release assets
+        run: |
+          mapfile -d '' windows_installers < <(find release/windows -name '*-setup.exe' -type f -print0)
+          if [[ "${#windows_installers[@]}" != 1 ]]; then
+            echo 'Expected exactly one Windows installer.' >&2
+            exit 1
+          fi
+          mkdir release/assets
+          install -m 644 release/linux/RedSpace.deb release/assets/RedSpace.deb
+          install -m 755 release/linux/RedSpace.AppImage release/assets/RedSpace.AppImage
+          install -m 644 "${windows_installers[0]}" release/assets/RedSpace-setup.exe
+          cd release/assets
+          sha256sum RedSpace.deb RedSpace.AppImage RedSpace-setup.exe > SHA256SUMS
+      - name: Publish release
+        run: |
+          assets=(
+            release/assets/RedSpace.deb
+            release/assets/RedSpace.AppImage
+            release/assets/RedSpace-setup.exe
+            release/assets/SHA256SUMS
+          )
+          if draft="$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)"; then
+            if [[ "$draft" != true ]]; then
+              echo 'This tag already has a published release.'
+              exit 0
+            fi
+            gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${assets[@]}" --verify-tag --draft \
+              --title "RedSpace $RELEASE_TAG" --generate-notes
+          fi
+          gh release edit "$RELEASE_TAG" --draft=false

@@ -8,19 +8,19 @@ RedSpace brings study notes, coursework, reference files, and tasks into one des
 
 Use it to collect lecture notes and PDFs by subject, plan revision sessions, and set task alarms for deadlines. RedSpace stores your workspace locally in SQLite and saves imported files on your device. You can write, search, and back up your workspace offline without an account.
 
-[Install RedSpace](#install-redspace) · [Use the workspace](#use-the-workspace) · [Set task alarms](#task-alarms) · [Manage backups](#backups-and-restore) · [Run from source](#run-from-source) · [Build installers](#build-installers)
+[Install RedSpace](#install-redspace) · [Use the workspace](#use-the-workspace) · [Set task alarms](#task-alarms) · [Manage backups](#backups-and-restore) · [Run from source](#run-from-source) · [Build installers](#build-installers) · [Publish a direct release](#publish-a-direct-release) · [Publish to Ubuntu App Center](#publish-to-ubuntu-app-center)
 
 ## Install RedSpace
 
-Use an installer for your platform. If you have access to GitHub Actions for this repository, run **Actions → Build desktop installers → Run workflow**. After it finishes, download and extract the artifact for your platform. [Desktop build workflow](.github/workflows/desktop.yml)
+Download the installer for your platform from [GitHub Releases](https://github.com/nodeNINJAr/red-space-desk-application/releases). For an unpublished test build, run **Actions → Build desktop installers → Run workflow** and download the artifact for your platform.
 
 | Platform | Install |
 | --- | --- |
-| Windows | Open the `*-setup.exe` from the **RedSpace-windows** artifact and follow the installer. |
+| Windows | Open `RedSpace-setup.exe` and follow the installer. |
 | Debian 12 or Ubuntu 24.04 and newer | From the folder containing `RedSpace.deb`, run `sudo apt install ./RedSpace.deb`. Then open **RedSpace** from your app menu. |
 | Other compatible Linux desktops | Make the AppImage executable with `chmod +x RedSpace.AppImage`, then run `./RedSpace.AppImage`. |
 
-Installing RedSpace from a package does not require Docker, Node.js, or Rust.
+The installers run RedSpace directly on your desktop. Docker and the build tools are needed only to build from source.
 
 ## Use the workspace
 
@@ -133,6 +133,44 @@ Build on the operating system you are targeting.
 | Linux | `npm run desktop -- build --bundles deb,appimage` | Debian package and AppImage |
 
 Native builds write installers to `src-tauri/target/release/bundle/`.
+
+## Publish a direct release
+
+Push a version tag that matches the version in `src-tauri/tauri.conf.json`. The desktop workflow builds both platforms and publishes `RedSpace.deb`, `RedSpace.AppImage`, `RedSpace-setup.exe`, and `SHA256SUMS` to GitHub Releases after the builds pass. A manual workflow run produces test artifacts. [Desktop build workflow](.github/workflows/desktop.yml)
+
+For example, to release version 0.1.0 from the commit you want to distribute:
+
+```sh
+git tag -a v0.1.0 -m "RedSpace 0.1.0"
+git push origin v0.1.0
+```
+
+## Publish to Ubuntu App Center
+
+The amd64 Snap recipe uses the Debian installer at `installers/RedSpace.deb`. Build it with Docker or extract it from the **RedSpace-linux** GitHub Actions artifact. Run the following build from the repository root with Snapcraft installed. [Set up Snapcraft](https://ubuntu.com/docs/snapcraft/latest/how-to/set-up-snapcraft/)
+
+```sh
+snapcraft pack --output installers/
+```
+
+For version 0.1.0, test the resulting package on an Ubuntu desktop with snapd. `--dangerous` allows snapd to install this unsigned local build while retaining its strict sandbox.
+
+```sh
+sudo snap install --dangerous ./installers/redspace_0.1.0_amd64.snap
+snap run redspace
+```
+
+Check that the app opens, saves edits across restarts, imports a file, and restores a backup. To transfer an existing Debian installation’s workspace, create a `.edubak` file there and restore it in the Snap from a visible folder in your home directory.
+
+Sign in to Snapcraft using your publisher account. Register `redspace` if it is available, then upload a revision to the edge channel. [Snap Store publishing guide](https://ubuntu.com/docs/snapcraft/latest/how-to/publishing/publish-a-snap/)
+
+```sh
+snapcraft login
+snapcraft register redspace
+snapcraft upload --release=edge ./installers/redspace_0.1.0_amd64.snap
+```
+
+When the store has reviewed the revision and you’ve tested the edge install, promote that revision to stable with `snapcraft release redspace REVISION stable`. Once it’s public on stable, users can install it from Ubuntu App Center or run `sudo snap install redspace`.
 
 ## Project structure
 

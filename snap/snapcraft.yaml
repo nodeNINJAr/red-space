@@ -1,0 +1,41 @@
+name: redspace
+title: RedSpace
+base: core24
+adopt-info: redspace
+summary: Offline workspace for study notes, tasks, and references
+description: |
+  RedSpace is a local desktop workspace for students and independent learners.
+  Organize nested notes, keep a study journal, collect PDFs and bookmarks,
+  and plan tasks in table, board, calendar, or gallery views.
+
+  Set task alarms and keep automatic backups of your workspace. Notes,
+  attachments, and backups are stored on your device.
+grade: stable
+confinement: strict
+icon: src-tauri/icons/128x128@2x.png
+source-code: https://github.com/nodeNINJAr/red-space-desk-application
+issues: https://github.com/nodeNINJAr/red-space-desk-application/issues
+
+platforms:
+  amd64:
+
+apps:
+  redspace:
+    command: usr/bin/redspace
+    desktop: usr/share/applications/RedSpace.desktop
+    extensions: [gnome]
+    plugs: [home, network, audio-playback]
+
+layout:
+  /usr/lib/RedSpace:
+    bind: $SNAP/usr/lib/RedSpace
+
+parts:
+  redspace:
+    plugin: nil
+    source: installers/RedSpace.deb
+    source-type: local
+    override-build: |
+      package="$CRAFT_PART_SRC/RedSpace.deb"
+      sh "$CRAFT_PROJECT_DIR/snap/local/stage-deb.sh" "$package" "$CRAFT_PART_INSTALL"
+      craftctl set version="$(dpkg-deb --field "$package" Version)"
